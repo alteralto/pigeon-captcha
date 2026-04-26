@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Докажи, что ты голубь</title>
+  <style>
+    :root{
+      --paper:#fbf3e7;
+      --blue:#315a9f;
+      --blue-soft:#8cb4df;
+      --pink:#e95d92;
+      --pink-soft:#f7a9c8;
+      --yellow:#efc45d;
+      --teal:#58bdb2;
+      --ink:#243a68;
+      --brown:#7b4f37;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;color:var(--blue);background:var(--paper)}
+    body{overflow-x:hidden}
+    button{font:inherit}
+    .page{
+      position:relative;
+      min-height:100svh;
+      width:100vw;
+      overflow:hidden;
+      background:
+        radial-gradient(circle at 50% 0%,rgba(255,255,255,.9),rgba(251,243,231,.76) 42%,rgba(241,225,207,.52)),
+        var(--paper);
+    }
+    .page:after{
+      content:"";
+      position:absolute;inset:0;
+      pointer-events:none;
+      opacity:.14;
+      mix-blend-mode:multiply;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(30,105,190,.42) 0 1px, transparent 1.65px),
+        radial-gradient(circle at 70% 60%, rgba(236,76,140,.32) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 40% 80%, rgba(245,186,70,.34) 0 1px, transparent 1.8px);
+      background-size:18px 18px,23px 23px,29px 29px;
+    }
+    .paper-grain{
+      position:absolute;inset:-20%;
+      pointer-events:none;
+      opacity:.1;
+      background:
+        repeating-radial-gradient(circle at 32% 40%, rgba(21,52,102,.12) 0 1px, transparent 1px 6px),
+        repeating-radial-gradient(circle at 74% 55%, rgba(233,93,146,.1) 0 1px, transparent 1px 8px);
+      transform:rotate(-2deg);
+    }
+    .blob{
+      position:absolute;border-radius:999px;opacity:.46;mix-blend-mode:multiply;
+      background-image:radial-gradient(circle,rgba(255,255,255,.18) 0 1px,transparent 1.6px);
+      background-size:8px 8px;
+    }
+    .pink{background-color:var(--pink-soft)}
+    .yellow{background-color:rgba(239,196,93,.55)}
+    .blue{background-color:rgba(120,180,220,.45)}
+    .b1{left:8%;top:22%;width:16vw;height:16vw;min-width:180px;min-height:180px}
+    .b2{right:9%;top:10%;width:25vw;height:25vw;min-width:300px;min-height:300px}
+    .b3{left:22%;bottom:8%;width:13vw;height:13vw;min-width:160px;min-height:160px}
+    .b4{right:4%;bottom:10%;width:12vw;height:12vw;min-width:150px;min-height:150px}
+    .blueprints{position:absolute;inset:0;overflow:hidden;color:rgba(49,90,159,.27)}
+    .bp-left{position:absolute;left:1.5%;top:12%;width:31vw;max-width:560px;min-width:380px}
+    .bp-right{position:absolute;right:-2%;top:7%;width:46vw;max-width:790px;min-width:540px}
+    .layout{
+      position:relative;z-index:3;
+      max-width:1760px;
+      min-height:100svh;
+      margin:0 auto;
+      padding:clamp(12px,1.6vw,28px) clamp(16px,2.6vw,44px);
+      display:grid;
+      grid-template-columns:.76fr 1.12fr .82fr;
+      align-items:center;
+      gap:clamp(12px,1.7vw,28px);
+    }
+    .left,.right{position:relative;min-height:720px;height:calc(100svh - 56px)}
+    .hint-card{
+      position:absolute;left:8%;top:30%;width:min(290px,80%);
+      padding:24px 26px;
+      border:1px solid rgba(49,90,159,.24);
+      background:rgba(255,255,255,.45);
+      border-radius:28px;
+      box-shadow:0 18px 70px rgba(49,80,143,.1);
+      backdrop-filter:blur(6px);
+    }
+    .hint-card svg{width:42px;height:42px;margin-bottom:8px}
+    .hint-card b{display:block;color:rgba(233,93,146,.82);font-size:23px}
+    .hint-card p{margin:8px 0 0;font-size:24px;line-height:1.12;color:rgba(49,90,159,.76)}
+    .roof-base{position:absolute;left:-4%;bottom:3%;width:95%;height:120px;transform:skewX(-6deg);border-top:4px solid rgba(49,90,159,.26);background:rgba(246,166,193,.42)}
+    .left-pigeon{position:absolute;left:-8%;bottom:4%;width:min(570px,105%);height:auto}
+    .right-note{
+      position:absolute;right:8%;top:22%;width:288px;transform:rotate(2deg);
+      padding:23px;border:1px solid rgba(246,166,193,.48);
+      background:rgba(255,255,255,.48);border-radius:14px;
+      box-shadow:0 18px 70px rgba(236,76,140,.12)
+    }
+    .right-note b{display:block;font-size:20px;color:rgba(233,93,146,.78)}
+    .right-note p{margin:4px 0 0;font-size:21px;line-height:1.14;color:rgba(49,90,159,.72)}
+    .dots{margin-top:22px;display:flex;gap:12px}
+    .dots span{width:8px;height:8px;border-radius:50%;display:block}
+    .right-pigeon{position:absolute;right:-10%;bottom:10%;width:min(630px,108%);height:auto}
+    .pedestal{position:absolute;right:3%;bottom:7%;width:220px;height:220px;border-radius:50%;background:rgba(246,166,193,.45);mix-blend-mode:multiply}
+    .floating-feather{position:absolute;right:4%;bottom:43%;width:68px;height:68px;transform:rotate(12deg);opacity:.45}
+    .captcha-wrap{width:100%;max-width:790px;margin:auto;position:relative;z-index:4}
+    h1{
+      margin:0 0 clamp(12px,1.4vh,20px);
+      text-transform:uppercase;
+      font-weight:950;
+      font-size:clamp(44px,3.85vw,78px);
+      line-height:.9;
+      letter-spacing:-.055em;
+      text-align:center;
+      color:rgba(233,93,146,.9);
+      text-shadow:1.5px 1.5px 0 rgba(49,90,159,.14);
+    }
+    h1 span{display:block;color:rgba(49,90,159,.92)}
+    .captcha{
+      position:relative;overflow:hidden;
+      padding:clamp(14px,1.45vw,24px);
+      border:1.4px solid rgba(49,90,159,.42);
+      background:rgba(255,255,255,.46);
+      border-radius:30px;
+      box-shadow:0 30px 110px rgba(49,80,143,.15);
+      backdrop-filter:blur(8px);
+    }
+    .captcha:before{
+      content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;
+      background-image:radial-gradient(circle,rgba(49,90,159,.52) 0 1px,transparent 1.45px);
+      background-size:14px 14px;
+    }
+    .topbar{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:clamp(10px,1.2vh,16px)}
+    .task{font-size:clamp(18px,1.45vw,24px);font-weight:740;line-height:1.05;color:rgba(49,90,159,.86)}
+    .task span{color:var(--pink)}
+    .sub{margin-top:5px;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:rgba(49,90,159,.42)}
+    .tools{display:flex;gap:9px;flex-shrink:0}
+    .tool{
+      width:42px;height:42px;display:grid;place-items:center;border-radius:999px;
+      border:1px solid rgba(49,90,159,.28);background:rgba(255,255,255,.44);
+      color:rgba(49,90,159,.76);cursor:pointer;transition:.2s;position:relative;z-index:2;
+    }
+    .tool:hover{transform:translateY(-2px);background:rgba(255,255,255,.78)}
+    .tool:active{transform:translateY(0) scale(.96)}
+    .grid{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(7px,.75vw,12px)}
+    .tile{
+      position:relative;
+      aspect-ratio:1.12;
+      border:1px solid rgba(49,90,159,.32);
+      border-radius:15px;
+      background:rgba(255,255,255,.56);
+      overflow:hidden;
+      cursor:pointer;
+      box-shadow:0 4px 14px rgba(49,80,143,.08);
+      transition:.22s ease;
+      padding:0;
+    }
+    .tile:hover{transform:translateY(-4px) rotate(-.25deg);border-color:rgba(233,93,146,.58)}
+    .tile.active{border-color:rgba(233,93,146,.86);box-shadow:0 0 0 4px rgba(246,166,193,.42),0 10px 28px rgba(49,80,143,.13)}
+    .tile:after{
+      content:"";position:absolute;inset:0;opacity:.14;pointer-events:none;mix-blend-mode:multiply;
+      background-image:radial-gradient(circle,rgba(49,90,159,.55) 0 1px,transparent 1.4px);
+      background-size:10px 10px;
+    }
+    .tile svg,.tile-art{position:absolute;inset:0;width:100%;height:100%;display:block}
+    .checkbox{
+      position:absolute;right:7px;bottom:7px;z-index:3;width:26px;height:26px;
+      display:grid;place-items:center;border-radius:6px;border:1.5px solid rgba(49,90,159,.48);
+      background:rgba(251,243,231,.83);font-size:29px;line-height:1;font-weight:950;color:var(--pink);
+    }
+    .checkbox span{display:none;transform:translateY(-3px)}
+    .tile.active .checkbox span{display:block}
+    .status-row{
+      position:relative;margin-top:clamp(10px,1.2vh,15px);
+      display:flex;align-items:center;justify-content:space-between;gap:14px;
+    }
+    .counter{font-size:14px;color:rgba(49,90,159,.63);white-space:nowrap}
+    .deck{font-size:13px;color:rgba(49,90,159,.48);white-space:nowrap}
+    .crumb-meter{height:8px;flex:1;min-width:90px;max-width:230px;background:rgba(49,90,159,.12);border-radius:999px;overflow:hidden}
+    .crumb-meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--yellow),var(--pink));border-radius:999px;transition:.25s}
+    .btn{
+      position:relative;z-index:2;
+      margin-top:clamp(9px,1vh,14px);
+      width:100%;border:none;border-radius:18px;
+      padding:clamp(12px,1.25vh,16px) 24px;
+      background:rgba(233,93,146,.94);
+      color:white;font-size:clamp(22px,2vw,30px);font-weight:950;letter-spacing:.02em;
+      cursor:pointer;box-shadow:0 18px 55px rgba(230,83,145,.23);
+      transition:.22s;
+    }
+    .btn:hover{transform:translateY(-2px) scale(1.01)}
+    .btn:active{transform:scale(.985)}
+    .complain{position:relative;z-index:2;text-align:center;margin-top:7px;font-size:14px;color:rgba(49,90,159,.58);cursor:pointer}
+    .message{
+      position:absolute;left:50%;bottom:16px;z-index:8;
+      min-width:min(540px,calc(100% - 32px));
+      transform:translateX(-50%) translateY(130%);
+      opacity:0;
+      padding:16px 20px;border-radius:22px;
+      border:1px solid rgba(49,90,159,.24);
+      background:rgba(255,255,255,.9);
+      box-shadow:0 18px 70px rgba(49,80,143,.18);
+      text-align:center;
+      transition:.32s ease;
+      pointer-events:none;
+    }
+    .message.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .message b{display:block;font-size:21px;color:var(--pink)}
+    .message p{margin:4px 0 0;color:rgba(49,90,159,.75);font-size:16px}
+    .message.success b{color:var(--teal)}
+    .shake{animation:shake .42s ease}
+    @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+    .crumb-pop{
+      position:fixed;z-index:30;pointer-events:none;border-radius:45%;background:var(--yellow);
+      border:1px solid rgba(49,90,159,.2);animation:pop 900ms ease forwards;
+    }
+    @keyframes pop{0%{transform:translate(0,0) rotate(0deg);opacity:0}15%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(280deg);opacity:0}}
+    .tiny-birds{position:absolute;right:18%;top:13%;width:110px;height:70px;opacity:.5;color:var(--blue)}
+    .round-flash{animation:flash .55s ease}
+    @keyframes flash{0%{filter:saturate(1)}45%{filter:saturate(1.35) brightness(1.04)}100%{filter:saturate(1)}}
+    @media (max-height:850px) and (min-width:1020px){
+      .layout{padding-top:10px;padding-bottom:10px}
+      .captcha-wrap{max-width:720px}
+      h1{font-size:clamp(40px,3.45vw,64px);margin-bottom:10px}
+      .captcha{padding:14px 16px;border-radius:26px}
+      .task{font-size:19px}
+      .sub{font-size:10px}
+      .tool{width:35px;height:35px}
+      .grid{gap:8px}
+      .checkbox{width:23px;height:23px;font-size:26px}
+      .btn{padding:10px 20px;font-size:23px;margin-top:10px}
+      .complain{font-size:12px}
+      .counter,.deck{font-size:12px}
+      .left,.right{min-height:680px;height:calc(100svh - 20px)}
+      .hint-card{top:33%;padding:20px;width:260px}
+      .hint-card p{font-size:20px}
+      .hint-card b{font-size:20px}
+      .left-pigeon{width:min(500px,105%)}
+      .right-pigeon{width:min(560px,105%);bottom:11%}
+      .right-note{top:25%;width:250px;padding:19px}
+      .right-note p,.right-note b{font-size:18px}
+    }
+    @media (max-width:1120px){
+      .page{overflow:auto}
+      .layout{display:block;min-height:100svh;padding:26px 18px}
+      .left,.right{display:none}
+      .captcha-wrap{max-width:760px}
+      h1{font-size:clamp(42px,11vw,66px)}
+      .tools{display:none}
+    }
+    @media (max-width:620px){
+      .captcha{padding:14px;border-radius:22px}
+      .grid{grid-template-columns:repeat(3,1fr);gap:8px}
+      .task{font-size:17px}
+      .sub{font-size:10px;letter-spacing:.18em}
+      .status-row{flex-wrap:wrap}
+      .btn{font-size:22px}
+      .checkbox{width:23px;height:23px;font-size:25px;right:5px;bottom:5px}
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="paper-grain"></div>
+
+    <div class="blueprints">
+      <svg class="bp-left" viewBox="0 0 520 520" fill="none">
+        <g stroke="currentColor" stroke-width="1.4" opacity=".55">
+          <path d="M28 410h450M68 410V210h78v200M146 410V150h116v260M262 410V248h86v162M348 410V175h72v235"/>
+          <path d="M76 236h60M76 272h60M76 308h60M76 344h60M162 184h82M162 224h82M162 264h82M162 304h82M162 344h82M280 276h48M280 314h48M280 352h48M365 206h38M365 250h38M365 294h38M365 338h38"/>
+          <path d="M42 160h260M42 102h180M118 70v404M300 48v396M430 128v300" stroke-dasharray="9 7"/>
+          <path d="M52 118l52-54h115l60 54"/>
+        </g>
+      </svg>
+      <svg class="bp-right" viewBox="0 0 760 620" fill="none">
+        <g stroke="currentColor" stroke-width="1.35" opacity=".55">
+          <path d="M42 502h670M82 502V302h82v200M164 502V222h118v280M282 502V342h94v160M376 502V145h108v357M484 502V268h76v234M560 502V190h102v312"/>
+          <path d="M400 145c18-74 92-74 108 0"/>
+          <path d="M98 330h50M98 370h50M98 410h50M98 450h50M184 252h76M184 292h76M184 332h76M184 372h76M184 412h76M400 178h62M400 220h62M400 262h62M400 304h62M400 346h62M400 388h62M400 430h62M582 218h58M582 258h58M582 298h58M582 338h58M582 378h58M582 418h58"/>
+          <path d="M24 145h660M120 88v480M320 64v460M646 82v442" stroke-dasharray="10 8"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="blob pink b1"></div><div class="blob pink b2"></div><div class="blob yellow b3"></div><div class="blob yellow b4"></div>
+    <svg class="tiny-birds" viewBox="0 0 120 70" fill="none">
+      <path d="M12 34c13-12 25-12 38 0M69 22c12-11 23-10 34 0M74 50c9-7 18-7 27 0" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+
+    <div class="layout">
+      <section class="left">
+        <div class="hint-card">
+          <svg viewBox="0 0 80 60" fill="none"><path d="M8 37c20-18 37-22 57-3-11 2-20 7-26 16-9-6-19-9-31-13Z" fill="#dce8f6" stroke="#315a9f" stroke-width="3"/><path d="M49 24c10-12 23-8 26 3l-19 6Z" fill="#77bfd2" stroke="#315a9f" stroke-width="3"/><path d="M66 26l11 3-11 5" fill="#efc45d"/></svg>
+          <b>Подсказка:</b>
+          <p>Голубь выбирает только съедобное. Камни — не еда.</p>
+        </div>
+        <div class="roof-base"></div>
+        <svg class="left-pigeon pigeon-svg" viewBox="0 0 360 240"></svg>
+      </section>
+
+      <section class="captcha-wrap">
+        <h1>Докажи,<span>что ты голубь</span></h1>
+        <div class="captcha" id="captcha">
+          <div class="topbar">
+            <div>
+              <div class="task" id="task">Выберите все изображения с <span>голубиной едой</span></div>
+              <div class="sub" id="sub">pigeon-friendly verification</div>
+            </div>
+            <div class="tools">
+              <button class="tool" id="refresh" title="Новый раунд">↻</button>
+              <button class="tool" id="sound" title="Голубиный сигнал">♪</button>
+              <button class="tool" id="help" title="Подсказка">?</button>
+            </div>
+          </div>
+
+          <div class="grid" id="grid"></div>
+
+          <div class="status-row">
+            <span class="counter" id="counter">Нужно выбрать: 0</span>
+            <span class="crumb-meter"><span id="meter"></span></span>
+            <span class="deck" id="deck">12 из 99</span>
+          </div>
+
+          <button class="btn" id="verify">Проверить крылья</button>
+          <div class="complain" id="complain">Пожаловаться на человека</div>
+
+          <div class="message" id="message"><b></b><p></p></div>
+        </div>
+      </section>
+
+      <section class="right">
+        <div class="right-note">
+          <b>Проверка личности</b>
+          <p>для настоящих городских птиц</p>
+          <div class="dots"><span style="background:#e95d92"></span><span style="background:#efc45d"></span><span style="background:#315a9f"></span></div>
+        </div>
+        <div class="pedestal"></div>
+        <svg class="right-pigeon pigeon-svg" viewBox="0 0 360 240"></svg>
+        <svg class="floating-feather" viewBox="0 0 120 120"><path d="M20 90C47 24 96 10 105 19c-4 49-42 73-85 71Z" fill="#315a9f"/><path d="M19 91c33-16 58-40 86-72" stroke="#e95d92" stroke-width="6"/></svg>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const pigeonSvg = `
+      <defs>
+        <linearGradient id="pb" x1="80" y1="60" x2="250" y2="210"><stop stop-color="#c8d7f0"/><stop offset=".5" stop-color="#819dcc"/><stop offset="1" stop-color="#536fa7"/></linearGradient>
+        <linearGradient id="nk" x1="170" y1="70" x2="230" y2="130"><stop stop-color="#47b7aa"/><stop offset="1" stop-color="#e45b9e"/></linearGradient>
+      </defs>
+      <g stroke="#2a4b80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M68 174c46-68 118-106 190-55 38 27 58 70 45 86-20 23-101 10-146-5-33-11-62-16-89-26Z" fill="url(#pb)" opacity=".92"/>
+        <path d="M168 94c24-43 78-38 92 7-28 2-53 12-76 28-11-10-15-22-16-35Z" fill="url(#nk)" opacity=".88"/>
+        <path d="M238 83c30-8 55 7 59 31 3 22-15 37-36 35-21-1-42-20-40-41 1-12 7-21 17-25Z" fill="#9fb5dd"/>
+        <path d="M293 113l41 10-39 14" fill="#efc45d"/>
+        <circle cx="265" cy="109" r="7" fill="#f7e8c2"/><circle cx="267" cy="109" r="3" fill="#253052"/>
+        <path d="M83 171c-28 22-53 32-72 31 18 17 56 22 96-8" fill="#5a75ab"/>
+        <path d="M160 197c-10 18-14 30-13 43M198 205c-4 18-3 29 2 39M124 236h46M181 236h45"/>
+        <path d="M104 167c54 16 107 18 165 10M130 144c38 14 76 17 116 11" opacity=".55"/>
+        <path d="M112 186c18 18 43 27 70 31M154 190c24 12 48 17 76 15" opacity=".5"/>
+      </g>`;
+    document.querySelectorAll('.pigeon-svg').forEach(svg => svg.innerHTML = pigeonSvg);
+
+    const visibleCount = 12;
+    const foodTypes = ['crumbs','seeds','bread','grainBowl','corn','sunflower','peas','oats','millet','baguette','rice'];
+    const decoyTypes = ['pigeon','bench','nest','feather','roof','signal','cat','stone','leaf','shoe','window','lamp','car','water','flower','cloud','egg','phone','hat','fish','tree','ball','key'];
+    const labels = {
+      crumbs:'крошки', seeds:'зёрна', bread:'хлеб', grainBowl:'миска зерна', corn:'кукуруза', sunflower:'семечки',
+      peas:'горох', oats:'овёс', millet:'пшено', baguette:'кусочек батона', rice:'рис',
+      pigeon:'голубь', bench:'скамейка', nest:'гнездо', feather:'перо', roof:'крыша', signal:'светофор',
+      cat:'кот', stone:'камешки', leaf:'лист', shoe:'ботинок', window:'окно', lamp:'лампа', car:'машина',
+      water:'лужа', flower:'цветок', cloud:'облако', egg:'яйца', phone:'телефон', hat:'шляпа', fish:'рыба',
+      tree:'дерево', ball:'мяч', key:'ключ'
+    };
+
+    const library = Array.from({length:99}, (_, i) => {
+      const food = i % 3 === 0 || i % 11 === 0;
+      const type = food ? foodTypes[i % foodTypes.length] : decoyTypes[i % decoyTypes.length];
+      return { id:i+1, type, correct:food, label:labels[type], variant:i };
+    });
+
+    let round = null;
+    let selected = new Set();
+
+    const grid = document.getElementById('grid');
+    const message = document.getElementById('message');
+    const captcha = document.getElementById('captcha');
+    const counter = document.getElementById('counter');
+    const meter = document.getElementById('meter');
+    const deck = document.getElementById('deck');
+    const verify = document.getElementById('verify');
+    const sub = document.getElementById('sub');
+
+    function shuffle(arr){
+      const a = [...arr];
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]] = [a[j],a[i]];
+      }
+      return a;
+    }
+    function sample(arr, n){ return shuffle(arr).slice(0,n); }
+    function rand(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+    function newRound(){
+      const correctCount = rand(3,7);
+      const foods = sample(library.filter(t=>t.correct), correctCount);
+      const decoys = sample(library.filter(t=>!t.correct), visibleCount - correctCount);
+      round = shuffle([...foods, ...decoys]).map((t, idx) => ({...t, roundId:`${t.id}-${Date.now()}-${idx}`}));
+      selected = new Set();
+      render();
+      hideMessage();
+      captcha.classList.remove('round-flash');
+      void captcha.offsetWidth;
+      captcha.classList.add('round-flash');
+      sub.textContent = `round deck: ${visibleCount} / 99 cards`;
+      playPigeonCoo('shuffle');
+    }
+
+    function art(type, variant=0){
+      if(type === 'pigeon') return `<svg viewBox="0 0 360 240">${pigeonSvg}</svg>`;
+      if(['crumbs','seeds','sunflower','millet','rice','peas','oats'].includes(type)){
+        const bg = type === 'crumbs' || type === 'rice' ? 'rgba(239,196,93,.18)' : 'rgba(246,166,193,.18)';
+        const kind = type === 'crumbs' || type === 'bread' || type === 'baguette' ? 'crumbs' : 'seeds';
+        return `<div class="tile-art" style="background:${bg}">${bits(kind === 'crumbs' ? 14 : 28, kind, variant)}</div>`;
+      }
+      if(type === 'grainBowl') return `<svg viewBox="0 0 220 150"><ellipse cx="110" cy="96" rx="70" ry="26" fill="#e8d6bf" stroke="#315a9f" stroke-width="3"/><path d="M46 88c18 36 112 36 128 0" fill="#f0c56b" stroke="#315a9f" stroke-width="3"/><g>${bitsSvg(24, variant)}</g></svg>`;
+      if(type === 'corn') return `<svg viewBox="0 0 220 150"><path d="M70 92c24-54 78-60 91-5-24 20-67 24-91 5Z" fill="#efc45d" stroke="#315a9f" stroke-width="3"/><g fill="#f7dc7d" stroke="#315a9f" stroke-width="1">${Array.from({length:18}).map((_,i)=>`<ellipse cx="${83+(i%6)*12}" cy="${57+Math.floor(i/6)*15}" rx="4" ry="7" transform="rotate(${(i%6)*8} ${83+(i%6)*12} ${57+Math.floor(i/6)*15})"/>`).join('')}</g><path d="M60 100c42 22 83 19 117-5" stroke="#e95d92" stroke-width="4" opacity=".55"/></svg>`;
+      if(type === 'bread' || type === 'baguette') return `<svg viewBox="0 0 220 150"><path d="M61 88c-8-40 19-62 50-58 32 4 57 31 46 72-18 12-75 11-96-14Z" fill="#efc45d" stroke="#315a9f" stroke-width="3"/><path d="M77 89c16 8 45 12 71 2" stroke="#e95d92" stroke-width="4" opacity=".75"/><circle cx="97" cy="61" r="4" fill="#315a9f" opacity=".45"/><circle cx="121" cy="57" r="4" fill="#315a9f" opacity=".45"/><circle cx="136" cy="76" r="4" fill="#315a9f" opacity=".45"/></svg>`;
+      if(type === 'bench') return `<svg viewBox="0 0 220 150"><g fill="none" stroke="#315a9f" stroke-width="5" stroke-linecap="round"><path d="M35 62h150M45 82h132M58 102h104"/><path d="M60 105l-18 34M160 105l18 34M48 59l-13 80M172 58l15 81"/></g><path d="M26 74h166" stroke="#e95d92" stroke-width="4" opacity=".7"/></svg>`;
+      if(type === 'nest') return `<svg viewBox="0 0 220 150"><g fill="none" stroke="#7b4f37" stroke-width="5" stroke-linecap="round" opacity=".9"><path d="M32 90c28-34 117-42 157-5"/><path d="M38 96c38 32 116 29 147-3"/><path d="M45 82c34 14 76 20 125 4M54 107c35-20 78-23 121-10M66 67c28 37 64 49 111 50"/></g><ellipse cx="94" cy="75" rx="19" ry="25" fill="#f8d6c8" stroke="#3c5c98" stroke-width="2"/><ellipse cx="127" cy="75" rx="19" ry="25" fill="#f5e7d2" stroke="#3c5c98" stroke-width="2"/></svg>`;
+      if(type === 'feather') return `<svg viewBox="0 0 220 150"><path d="M46 112C96 32 164 18 188 31c-4 59-70 83-142 81Z" fill="#dce8f6" stroke="#315a9f" stroke-width="4"/><path d="M44 114c50-18 96-45 142-82" stroke="#e95d92" stroke-width="4"/><path d="M89 92l-18-24M115 76l-11-31M141 59l-3-26M108 100l29 14M132 87l39 6" stroke="#315a9f" stroke-width="2" opacity=".55"/></svg>`;
+      if(type === 'roof') return `<svg viewBox="0 0 220 150"><path d="M28 105 108 40l84 65H28Z" fill="#e8d6bf" stroke="#315a9f" stroke-width="3"/><path d="M55 105V62M87 105V45M119 105V50M151 105V69" stroke="#e95d92" stroke-width="3" opacity=".75"/><path d="M24 111h174" stroke="#315a9f" stroke-width="4"/></svg>`;
+      if(type === 'signal') return `<svg viewBox="0 0 220 150"><rect x="92" y="20" width="44" height="98" rx="20" fill="#315a9f" opacity=".8"/><circle cx="114" cy="46" r="12" fill="#e95d92"/><circle cx="114" cy="72" r="12" fill="#efc45d"/><circle cx="114" cy="98" r="12" fill="#77bfd2"/><path d="M114 118v24" stroke="#315a9f" stroke-width="7"/></svg>`;
+      if(type === 'cat') return `<svg viewBox="0 0 220 150"><path d="M62 89c-4-39 32-58 65-41 24 12 42 35 40 64-32 16-79 14-105-23Z" fill="#b98b76" stroke="#315a9f" stroke-width="3"/><path d="M78 54l-10-28 31 17M130 43l28-18-4 34" fill="#b98b76" stroke="#315a9f" stroke-width="3"/><circle cx="104" cy="73" r="5" fill="#315a9f"/><circle cx="138" cy="73" r="5" fill="#315a9f"/><path d="M118 84l-7 9h16Z" fill="#e95d92"/></svg>`;
+      if(type === 'stone') return `<svg viewBox="0 0 220 150"><g fill="#d0cec8" stroke="#315a9f" stroke-width="3" opacity=".85"><path d="M47 96c-7-24 18-44 44-30 19 10 26 35 9 48-22 12-45 8-53-18Z"/><path d="M119 80c-6-22 17-36 39-26 21 10 21 40 1 50-19 8-35-2-40-24Z"/><path d="M85 45c-5-20 19-31 36-18 13 11 9 31-7 38-16 7-25-4-29-20Z"/></g></svg>`;
+      if(type === 'leaf') return `<svg viewBox="0 0 220 150"><path d="M45 102c40-75 112-70 138-60-12 58-71 78-138 60Z" fill="#9fc6a0" stroke="#315a9f" stroke-width="4"/><path d="M45 103c40-18 82-40 138-61" stroke="#e95d92" stroke-width="4"/><path d="M88 84l-18-26M116 70l-8-31M143 58l8-24" stroke="#315a9f" stroke-width="2" opacity=".55"/></svg>`;
+      if(type === 'shoe') return `<svg viewBox="0 0 220 150"><path d="M38 94h83c20 0 36 8 49 23 5 6 0 17-9 17H42c-12 0-17-11-12-22Z" fill="#8cb4df" stroke="#315a9f" stroke-width="4"/><path d="M60 90l20-44h41l11 50" fill="#f7a9c8" stroke="#315a9f" stroke-width="4"/><path d="M87 67h35M80 80h40" stroke="#fff8ef" stroke-width="4"/></svg>`;
+      if(type === 'window') return `<svg viewBox="0 0 220 150"><rect x="52" y="30" width="116" height="90" fill="#dce8f6" stroke="#315a9f" stroke-width="4"/><path d="M110 30v90M52 75h116" stroke="#315a9f" stroke-width="3"/><path d="M40 130h140" stroke="#e95d92" stroke-width="5"/></svg>`;
+      if(type === 'lamp') return `<svg viewBox="0 0 220 150"><path d="M110 17v36" stroke="#315a9f" stroke-width="5"/><path d="M77 82h66L128 52H92Z" fill="#efc45d" stroke="#315a9f" stroke-width="4"/><path d="M82 87c18 30 42 30 58 0" fill="none" stroke="#e95d92" stroke-width="3"/><path d="M72 120h76" stroke="#315a9f" stroke-width="4"/></svg>`;
+      if(type === 'car') return `<svg viewBox="0 0 220 150"><path d="M42 91l18-31h90l28 31v28H42Z" fill="#f7a9c8" stroke="#315a9f" stroke-width="4"/><path d="M75 64h64l15 23H62Z" fill="#dce8f6" stroke="#315a9f" stroke-width="3"/><circle cx="75" cy="119" r="12" fill="#315a9f"/><circle cx="149" cy="119" r="12" fill="#315a9f"/></svg>`;
+      if(type === 'water') return `<svg viewBox="0 0 220 150"><path d="M31 100c25-33 47 18 76-7 32-29 56 22 86-7" fill="none" stroke="#315a9f" stroke-width="6" stroke-linecap="round"/><path d="M42 118c24-18 46 8 70-9 28-19 47 9 70-8" fill="none" stroke="#77bfd2" stroke-width="7" stroke-linecap="round"/></svg>`;
+      if(type === 'flower') return `<svg viewBox="0 0 220 150"><path d="M110 80v55" stroke="#315a9f" stroke-width="5"/><g fill="#f7a9c8" stroke="#315a9f" stroke-width="3"><ellipse cx="110" cy="56" rx="16" ry="30"/><ellipse cx="110" cy="56" rx="16" ry="30" transform="rotate(72 110 56)"/><ellipse cx="110" cy="56" rx="16" ry="30" transform="rotate(144 110 56)"/></g><circle cx="110" cy="56" r="12" fill="#efc45d"/></svg>`;
+      if(type === 'cloud') return `<svg viewBox="0 0 220 150"><path d="M54 100c-22-2-27-34-4-43 5-27 44-35 61-11 23-16 57 0 58 30 21 3 24 31 5 36H60Z" fill="#dce8f6" stroke="#315a9f" stroke-width="4"/></svg>`;
+      if(type === 'egg') return `<svg viewBox="0 0 220 150"><ellipse cx="88" cy="78" rx="26" ry="38" fill="#f8d6c8" stroke="#315a9f" stroke-width="4"/><ellipse cx="130" cy="76" rx="27" ry="40" fill="#f5e7d2" stroke="#315a9f" stroke-width="4"/><path d="M58 115c34 18 79 19 116 0" stroke="#7b4f37" stroke-width="5" stroke-linecap="round"/></svg>`;
+      if(type === 'phone') return `<svg viewBox="0 0 220 150"><rect x="78" y="20" width="64" height="110" rx="11" fill="#dce8f6" stroke="#315a9f" stroke-width="4"/><circle cx="110" cy="115" r="5" fill="#e95d92"/><path d="M92 36h36" stroke="#315a9f" stroke-width="4"/></svg>`;
+      if(type === 'hat') return `<svg viewBox="0 0 220 150"><path d="M72 93c3-52 73-52 76 0" fill="#f7a9c8" stroke="#315a9f" stroke-width="4"/><path d="M35 101c35 21 116 21 151 0" fill="#efc45d" stroke="#315a9f" stroke-width="4"/></svg>`;
+      if(type === 'fish') return `<svg viewBox="0 0 220 150"><path d="M40 78c40-38 91-35 132 0-41 35-92 38-132 0Z" fill="#77bfd2" stroke="#315a9f" stroke-width="4"/><path d="M172 78l30-28v56Z" fill="#f7a9c8" stroke="#315a9f" stroke-width="4"/><circle cx="72" cy="73" r="5" fill="#315a9f"/></svg>`;
+      if(type === 'tree') return `<svg viewBox="0 0 220 150"><path d="M110 72v66" stroke="#7b4f37" stroke-width="8"/><circle cx="82" cy="60" r="28" fill="#9fc6a0" stroke="#315a9f" stroke-width="3"/><circle cx="125" cy="53" r="34" fill="#9fc6a0" stroke="#315a9f" stroke-width="3"/><circle cx="139" cy="84" r="27" fill="#9fc6a0" stroke="#315a9f" stroke-width="3"/></svg>`;
+      if(type === 'ball') return `<svg viewBox="0 0 220 150"><circle cx="110" cy="76" r="47" fill="#f7a9c8" stroke="#315a9f" stroke-width="4"/><path d="M72 48c25 24 54 53 77 91M158 50c-29 17-61 33-99 42M92 31c-8 31-8 66 3 97" stroke="#fff8ef" stroke-width="4" opacity=".85"/></svg>`;
+      return `<svg viewBox="0 0 220 150"><path d="M75 82a28 28 0 1 1 16 25l-17 23H52l25-34" fill="#efc45d" stroke="#315a9f" stroke-width="4"/><circle cx="104" cy="72" r="10" fill="#fbf3e7" stroke="#315a9f" stroke-width="3"/></svg>`;
+    }
+
+    function bits(count, kind, variant=0){
+      let out = '';
+      for(let i=0;i<count;i++){
+        const w = kind === 'crumbs' ? 8 + ((i+variant)%4)*5 : 6 + ((i+variant)%3)*3;
+        const h = kind === 'crumbs' ? 7 + ((i+variant)%3)*5 : 10 + ((i+variant)%2)*5;
+        const bg = kind === 'crumbs' ? 'rgba(239,196,93,.68)' : 'rgba(233,93,146,.68)';
+        const radius = kind === 'crumbs' ? '45%' : '50%';
+        out += `<span style="position:absolute;left:${10 + (((i+variant)*17)%78)}%;top:${10 + (((i+variant)*23)%74)}%;width:${w}px;height:${h}px;transform:rotate(${(i+variant)*37}deg);border-radius:${radius};background:${bg};border:1px solid rgba(49,90,159,.22)"></span>`;
+      }
+      return out;
+    }
+
+    function bitsSvg(count, variant=0){
+      return Array.from({length:count}).map((_,i)=>{
+        const x = 60 + (((i+variant)*17)%100);
+        const y = 64 + (((i+variant)*13)%32);
+        return `<ellipse cx="${x}" cy="${y}" rx="${3+(i%3)}" ry="${5+(i%4)}" fill="#e95d92" opacity=".75" transform="rotate(${i*31} ${x} ${y})"/>`;
+      }).join('');
+    }
+
+    function render(){
+      grid.innerHTML = '';
+      round.forEach(tile => {
+        const btn = document.createElement('button');
+        btn.className = 'tile' + (selected.has(tile.roundId) ? ' active' : '');
+        btn.dataset.id = tile.roundId;
+        btn.title = tile.label;
+        btn.innerHTML = art(tile.type, tile.variant) + `<span class="checkbox"><span>✓</span></span>`;
+        btn.addEventListener('click', () => {
+          selected.has(tile.roundId) ? selected.delete(tile.roundId) : selected.add(tile.roundId);
+          render();
+          hideMessage();
+        });
+        grid.appendChild(btn);
+      });
+      updateCounter();
+    }
+
+    function updateCounter(){
+      const required = round.filter(t=>t.correct).length;
+      const found = round.filter(t=>t.correct && selected.has(t.roundId)).length;
+      const wrong = round.filter(t=>!t.correct && selected.has(t.roundId)).length;
+      counter.textContent = `Нужно выбрать: ${required}; найдено: ${found}; лишних: ${wrong}`;
+      deck.textContent = `${visibleCount} из ${library.length} карточек`;
+      meter.style.width = `${Math.min(found, required) / required * 100}%`;
+      verify.textContent = isCorrect() ? 'Я голубь 🪽' : 'Проверить крылья';
+      verify.style.background = isCorrect() ? 'rgba(233,93,146,.94)' : 'rgba(49,90,159,.74)';
+    }
+
+    function isCorrect(){
+      return round.every(t => selected.has(t.roundId) === !!t.correct);
+    }
+
+    function showMessage(success, title, text){
+      message.className = 'message show ' + (success ? 'success' : 'fail');
+      message.querySelector('b').textContent = title;
+      message.querySelector('p').textContent = text;
+    }
+    function hideMessage(){ message.className = 'message'; }
+
+    function crumbConfetti(){
+      for(let i=0;i<44;i++){
+        const c = document.createElement('span');
+        c.className='crumb-pop';
+        c.style.width = (7 + Math.random()*11) + 'px';
+        c.style.height = (6 + Math.random()*10) + 'px';
+        c.style.left = (window.innerWidth/2 + (Math.random()*120-60)) + 'px';
+        c.style.top = (window.innerHeight*0.66 + (Math.random()*40-20)) + 'px';
+        c.style.setProperty('--x', (Math.random()*620-310)+'px');
+        c.style.setProperty('--y', (-130-Math.random()*290)+'px');
+        document.body.appendChild(c);
+        setTimeout(()=>c.remove(),950);
+      }
+    }
+
+    function makeNoiseBuffer(ctx, duration){
+      const length = Math.max(1, Math.floor(ctx.sampleRate * duration));
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let last = 0;
+      for(let i=0;i<length;i++){
+        const white = Math.random() * 2 - 1;
+        last = (last + 0.035 * white) / 1.035; // brown-ish noise
+        data[i] = last * 3.5 * (1 - i / length);
+      }
+      return buffer;
+    }
+
+    function cooSyllable(ctx, destination, start, duration, baseFreq, volume, bend=0.62, roughness=1){
+      const osc = ctx.createOscillator();
+      const sub = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      const formant = ctx.createBiquadFilter();
+
+      osc.type = 'sawtooth';
+      sub.type = 'triangle';
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(760, start);
+      filter.frequency.exponentialRampToValueAtTime(360, start + duration);
+      filter.Q.setValueAtTime(0.9, start);
+
+      formant.type = 'bandpass';
+      formant.frequency.setValueAtTime(290, start);
+      formant.frequency.exponentialRampToValueAtTime(210, start + duration);
+      formant.Q.setValueAtTime(1.8, start);
+
+      osc.frequency.setValueAtTime(baseFreq * 1.18, start);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * bend, start + duration * 0.62);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.8, start + duration);
+
+      sub.frequency.setValueAtTime(baseFreq * 0.49, start);
+      sub.frequency.exponentialRampToValueAtTime(baseFreq * 0.34, start + duration * 0.66);
+      sub.frequency.exponentialRampToValueAtTime(baseFreq * 0.39, start + duration);
+
+      const throat = ctx.createOscillator();
+      const throatGain = ctx.createGain();
+      throat.type = 'sine';
+      throat.frequency.setValueAtTime(23 + roughness * 5, start);
+      throatGain.gain.setValueAtTime(18 + roughness * 4, start);
+      throat.connect(throatGain);
+      throatGain.connect(osc.frequency);
+      throatGain.connect(sub.frequency);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + duration * 0.08);
+      gain.gain.setValueAtTime(volume * 0.92, start + duration * 0.38);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      osc.connect(filter);
+      sub.connect(filter);
+      filter.connect(formant);
+      formant.connect(gain);
+      gain.connect(destination);
+
+      const noise = ctx.createBufferSource();
+      const nf = ctx.createBiquadFilter();
+      const ng = ctx.createGain();
+      noise.buffer = makeNoiseBuffer(ctx, duration);
+      nf.type = 'bandpass';
+      nf.frequency.setValueAtTime(180, start);
+      nf.Q.setValueAtTime(0.55, start);
+      ng.gain.setValueAtTime(0.0001, start);
+      ng.gain.exponentialRampToValueAtTime(volume * 0.55, start + duration * 0.1);
+      ng.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      noise.connect(nf);
+      nf.connect(ng);
+      ng.connect(destination);
+
+      osc.start(start); sub.start(start); throat.start(start); noise.start(start);
+      osc.stop(start + duration + 0.04); sub.stop(start + duration + 0.04); throat.stop(start + duration + 0.04); noise.stop(start + duration + 0.04);
+    }
+
+    function playPigeonCoo(mode='short'){
+      try{
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioContextClass();
+        const master = ctx.createGain();
+        const compressor = ctx.createDynamicsCompressor();
+        const low = ctx.createBiquadFilter();
+        low.type = 'lowshelf';
+        low.frequency.value = 320;
+        low.gain.value = 7;
+
+        compressor.threshold.setValueAtTime(-22, ctx.currentTime);
+        compressor.knee.setValueAtTime(18, ctx.currentTime);
+        compressor.ratio.setValueAtTime(5, ctx.currentTime);
+        compressor.attack.setValueAtTime(0.004, ctx.currentTime);
+        compressor.release.setValueAtTime(0.25, ctx.currentTime);
+
+        master.gain.setValueAtTime(mode === 'success' ? 0.62 : mode === 'shuffle' ? 0.2 : 0.58, ctx.currentTime);
+        master.connect(low);
+        low.connect(compressor);
+        compressor.connect(ctx.destination);
+
+        const t = ctx.currentTime + 0.035;
+        if(mode === 'success'){
+          // более узнаваемое “гурр-гурр-рууу”: низко, гортанно, двумя волнами
+          cooSyllable(ctx, master, t, 0.34, 178, 0.48, 0.58, 1.4);
+          cooSyllable(ctx, master, t + 0.32, 0.42, 162, 0.52, 0.54, 1.6);
+          cooSyllable(ctx, master, t + 0.77, 0.64, 148, 0.56, 0.48, 1.8);
+        } else if(mode === 'shuffle'){
+          cooSyllable(ctx, master, t, 0.18, 205, 0.18, 0.72, 0.9);
+        } else {
+          // короткое “гурр-рук”
+          cooSyllable(ctx, master, t, 0.34, 176, 0.54, 0.57, 1.7);
+          cooSyllable(ctx, master, t + 0.31, 0.48, 150, 0.58, 0.46, 1.9);
+        }
+        setTimeout(()=>ctx.close().catch(()=>{}), mode === 'success' ? 1900 : 1150);
+      } catch(e){}
+    }
+
+    verify.addEventListener('click', () => {
+      if(isCorrect()){
+        const required = round.filter(t=>t.correct).length;
+        showMessage(true, 'Голубь подтверждён', `Найдено ${required} из ${required}. Можно лететь за крошками.`);
+        crumbConfetti();
+        playPigeonCoo('success');
+      } else {
+        const required = round.filter(t=>t.correct).length;
+        const found = round.filter(t=>t.correct && selected.has(t.roundId)).length;
+        const wrong = round.filter(t=>!t.correct && selected.has(t.roundId)).length;
+        showMessage(false, 'Пахнет человеком', `Нужно выбрать ровно ${required}: сейчас верных ${found}, лишних ${wrong}.`);
+        captcha.classList.remove('shake');
+        void captcha.offsetWidth;
+        captcha.classList.add('shake');
+      }
+    });
+
+    document.getElementById('refresh').addEventListener('click', newRound);
+    document.getElementById('help').addEventListener('click', () => {
+      const required = round.filter(t=>t.correct).length;
+      showMessage(true, 'Подсказка от голубя', `В этом раунде съедобных карточек: ${required}. Ищи зерно, хлеб, крупу и крошки.`);
+    });
+    document.getElementById('complain').addEventListener('click', () => {
+      showMessage(false, 'Жалоба принята', 'Человек будет проверен на знание воркования.');
+      playPigeonCoo('short');
+    });
+    document.getElementById('sound').addEventListener('click', () => {
+      playPigeonCoo('short');
+      showMessage(true, 'Гурр-рук', 'Голубиный аудиоканал активирован.');
+    });
+
+    newRound();
+  </script>
+</body>
+</html>
