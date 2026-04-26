@@ -1,0 +1,92 @@
+name: Restore pigeon captcha UI
+
+on:
+  push:
+    paths:
+      - '.github/workflows/restore-index.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore old visual cards and keep mobile UX usable
+        run: |
+          git checkout 61d5be2742afb5fbcfad84329980739ca2b197e9 -- index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('index.html')
+          s = p.read_text(encoding='utf-8')
+
+          # On tablets/phones keep the old graphic UI, but don't hide the action buttons.
+          s = s.replace(
+              '@media (max-width:1120px){\n      .page{overflow:auto}\n      .layout{display:block;min-height:100svh;padding:26px 18px}\n      .left,.right{display:none}\n      .captcha-wrap{max-width:720px}\n      h1{font-size:clamp(42px,11vw,66px)}\n      .tools{display:none}\n    }',
+              '@media (max-width:1120px){\n      .page{overflow:auto}\n      .layout{display:block;min-height:100svh;padding:26px 18px}\n      .left,.right{display:none}\n      .captcha-wrap{max-width:720px}\n      h1{font-size:clamp(42px,11vw,66px)}\n      .tools{display:flex;gap:9px;flex-wrap:wrap;justify-content:stretch}\n      .tool{flex:1;min-width:92px}\n      .message{position:static;transform:none;min-width:0;width:100%;margin-top:12px;display:none;pointer-events:none}\n      .message.show{display:block;opacity:1;transform:none}\n    }'
+          )
+
+          # On small phones make the result an inline block, not an overlay over controls.
+          s = s.replace(
+              '@media (max-width:620px){\n      .captcha{padding:14px;border-radius:22px}\n      .grid{gap:8px}\n      .task{font-size:17px}\n      .sub{font-size:10px;letter-spacing:.18em}\n      .btn{font-size:22px}\n      .checkbox{width:23px;height:23px;font-size:25px;right:5px;bottom:5px}\n    }',
+              '@media (max-width:620px){\n      .captcha{padding:14px;border-radius:22px}\n      .grid{gap:8px}\n      .task{font-size:17px}\n      .sub{font-size:10px;letter-spacing:.18em}\n      .btn{font-size:22px}\n      .checkbox{width:23px;height:23px;font-size:25px;right:5px;bottom:5px}\n      .topbar{display:block}\n      .tools{margin-top:12px}\n    }'
+          )
+
+          # After a correct pass, turn the main button into a new-round action.
+          old = """    verify.addEventListener('click', () => {
+      if(isCorrect()){
+        const required = round.filter(t=>t.correct).length;
+        showMessage(true, 'Голубь подтверждён', `Найдено ${required} из ${required}. Можно лететь за крошками.`);
+        crumbConfetti();
+        playPigeonCoo('success');
+      } else {
+        const required = round.filter(t=>t.correct).length;
+        const found = round.filter(t=>t.correct && selected.has(t.roundId)).length;
+        const wrong = round.filter(t=>!t.correct && selected.has(t.roundId)).length;
+        showMessage(false, 'Пахнет человеком', `Нужно выбрать ровно ${required}: сейчас верных ${found}, лишних ${wrong}.`);
+        captcha.classList.remove('shake');
+        void captcha.offsetWidth;
+        captcha.classList.add('shake');
+      }
+    });"""
+          new = """    let completed = false;
+
+    verify.addEventListener('click', () => {
+      if(completed){
+        newRound();
+        return;
+      }
+      if(isCorrect()){
+        const required = round.filter(t=>t.correct).length;
+        completed = true;
+        showMessage(true, 'Голубь подтверждён', `Найдено ${required} из ${required}. Можно лететь за крошками. Нажми большую кнопку для нового раунда.`);
+        crumbConfetti();
+        playPigeonCoo('success');
+        verify.textContent = 'Следующий раунд →';
+        verify.style.background = 'rgba(233,93,146,.94)';
+      } else {
+        const required = round.filter(t=>t.correct).length;
+        const found = round.filter(t=>t.correct && selected.has(t.roundId)).length;
+        const wrong = round.filter(t=>!t.correct && selected.has(t.roundId)).length;
+        showMessage(false, 'Пахнет человеком', `Нужно выбрать ровно ${required}: сейчас верных ${found}, лишних ${wrong}.`);
+        captcha.classList.remove('shake');
+        void captcha.offsetWidth;
+        captcha.classList.add('shake');
+      }
+    });"""
+          s = s.replace(old, new)
+          s = s.replace("""    document.getElementById('refresh').addEventListener('click', newRound);""", """    document.getElementById('refresh').addEventListener('click', () => { completed = false; newRound(); });""")
+
+          p.write_text(s, encoding='utf-8')
+          PY
+      - name: Commit restored UI
+        run: |
+          git config user.name "pigeon-captcha-bot"
+          git config user.email "actions@github.com"
+          git add index.html
+          git commit -m "Restore illustrated captcha cards and tune mobile UX" || exit 0
+          git push
